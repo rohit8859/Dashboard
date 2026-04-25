@@ -1,0 +1,742 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rohit Kumar — Portfolio Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root {
+  --bg: #0b0f1a;
+  --surface: #111827;
+  --surface2: #1a2236;
+  --border: rgba(255,255,255,0.07);
+  --accent: #3b82f6;
+  --accent2: #06b6d4;
+  --red: #ef4444;
+  --green: #10b981;
+  --amber: #f59e0b;
+  --text: #f1f5f9;
+  --muted: #94a3b8;
+  --dim: #475569;
+  --font: 'Sora', sans-serif;
+  --serif: 'Libre Baskerville', serif;
+  --sidebar: 260px;
+  --radius: 12px;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:var(--font);font-size:14px;display:flex;min-height:100vh;overflow-x:hidden}
+
+/* SIDEBAR */
+.sidebar{width:var(--sidebar);background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;position:fixed;top:0;left:0;height:100vh;z-index:100;padding:0}
+.sb-brand{padding:1.6rem 1.4rem 1.2rem;border-bottom:1px solid var(--border)}
+.sb-avatar{width:52px;height:52px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;font-family:var(--serif);font-size:18px;font-weight:700;color:#fff;margin-bottom:0.8rem;border:2px solid rgba(59,130,246,0.3)}
+.sb-name{font-size:15px;font-weight:600;color:var(--text)}
+.sb-title{font-size:11px;color:var(--muted);margin-top:2px}
+.sb-status{display:flex;align-items:center;gap:6px;margin-top:8px}
+.status-dot{width:7px;height:7px;border-radius:50%;background:var(--green);animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:0.4}}
+.status-text{font-size:10px;color:var(--green)}
+
+.sb-nav{padding:1rem 0.8rem;flex:1}
+.nav-label{font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:var(--dim);padding:0.5rem 0.6rem;margin-bottom:0.3rem}
+.nav-item{display:flex;align-items:center;gap:10px;padding:0.6rem 0.8rem;border-radius:8px;cursor:pointer;color:var(--muted);font-size:13px;font-weight:400;transition:all 0.2s;margin-bottom:2px;text-decoration:none}
+.nav-item:hover{background:rgba(59,130,246,0.08);color:var(--text)}
+.nav-item.active{background:rgba(59,130,246,0.12);color:var(--accent);font-weight:500}
+.nav-icon{font-size:16px;width:20px;text-align:center}
+
+.sb-footer{padding:1rem 1.2rem;border-top:1px solid var(--border)}
+.sb-contact{font-size:10px;color:var(--dim);line-height:1.8}
+.sb-contact a{color:var(--accent);text-decoration:none}
+.sb-social{display:flex;gap:8px;margin-top:10px}
+.social-btn{display:flex;align-items:center;gap:6px;background:var(--surface2);border:1px solid var(--border);border-radius:7px;padding:0.4rem 0.7rem;font-size:11px;color:var(--muted);text-decoration:none;transition:all 0.2s;flex:1;justify-content:center}
+.social-btn:hover{border-color:var(--accent);color:var(--accent);background:rgba(59,130,246,0.08)}
+
+/* MAIN */
+.main{margin-left:var(--sidebar);flex:1;min-height:100vh}
+.topbar{background:var(--surface);border-bottom:1px solid var(--border);padding:1rem 2rem;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50}
+.topbar-title{font-size:15px;font-weight:600;color:var(--text)}
+.topbar-right{display:flex;align-items:center;gap:12px}
+.filter-btn{background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:0.4rem 0.9rem;font-size:12px;color:var(--muted);cursor:pointer;font-family:var(--font);transition:all 0.2s}
+.filter-btn:hover,.filter-btn.active{background:rgba(59,130,246,0.15);border-color:var(--accent);color:var(--accent)}
+.year-badge{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;font-size:11px;padding:0.3rem 0.8rem;border-radius:6px;font-weight:500}
+
+.content{padding:1.5rem 2rem;display:grid;gap:1.2rem}
+
+/* CARDS */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:1.4rem;transition:border-color 0.2s}
+.card:hover{border-color:rgba(59,130,246,0.2)}
+.card-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.2rem}
+.card-title{font-size:12px;text-transform:uppercase;letter-spacing:1px;color:var(--muted);font-weight:500;display:flex;align-items:center;gap:6px}
+.card-title::before{content:'';width:3px;height:12px;background:linear-gradient(var(--accent),var(--accent2));border-radius:2px;display:block}
+
+/* KPI GRID */
+.kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem}
+.kpi{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:1.2rem;position:relative;overflow:hidden;transition:all 0.3s;cursor:default}
+.kpi::after{content:'';position:absolute;top:-30px;right:-30px;width:80px;height:80px;border-radius:50%;opacity:0.06}
+.kpi.blue::after{background:var(--accent)}
+.kpi.cyan::after{background:var(--accent2)}
+.kpi.green::after{background:var(--green)}
+.kpi.amber::after{background:var(--amber)}
+.kpi:hover{transform:translateY(-2px);border-color:rgba(59,130,246,0.25)}
+.kpi-icon{font-size:20px;margin-bottom:0.7rem}
+.kpi-val{font-family:var(--serif);font-size:28px;font-weight:700;color:var(--text);margin-bottom:4px}
+.kpi-lbl{font-size:11px;color:var(--muted)}
+.kpi-sub{font-size:10px;color:var(--dim);margin-top:4px}
+.kpi-badge{display:inline-block;background:rgba(16,185,129,0.12);color:var(--green);font-size:10px;padding:2px 7px;border-radius:4px;margin-top:6px}
+
+/* GRID LAYOUTS */
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:1.2rem}
+.grid-3{display:grid;grid-template-columns:2fr 1fr;gap:1.2rem}
+
+/* SKILLS */
+.skill-item{margin-bottom:1rem}
+.skill-item:last-child{margin-bottom:0}
+.skill-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.skill-name{font-size:13px;color:var(--text);font-weight:400}
+.skill-pct{font-size:12px;color:var(--accent);font-weight:500}
+.skill-track{height:5px;background:rgba(255,255,255,0.05);border-radius:3px;overflow:hidden}
+.skill-fill{height:100%;border-radius:3px;background:linear-gradient(90deg,var(--accent),var(--accent2));width:0;transition:width 1.2s cubic-bezier(0.4,0,0.2,1)}
+.skill-tag{font-size:10px;color:var(--dim);margin-top:3px}
+
+/* PROJECTS */
+.proj-filter{display:flex;gap:8px;margin-bottom:1.2rem;flex-wrap:wrap}
+.proj-card{background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:1.1rem;margin-bottom:10px;border-left:3px solid var(--accent);transition:all 0.2s}
+.proj-card:last-child{margin-bottom:0}
+.proj-card:hover{border-left-color:var(--accent2);background:rgba(26,34,54,0.8)}
+.proj-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:6px}
+.proj-name{font-size:13px;font-weight:600;color:var(--text)}
+.proj-year{font-size:10px;color:var(--accent);background:rgba(59,130,246,0.1);padding:2px 8px;border-radius:4px}
+.proj-desc{font-size:12px;color:var(--muted);line-height:1.6;margin-bottom:8px}
+.proj-tags{display:flex;gap:5px;flex-wrap:wrap}
+.tag{font-size:10px;background:rgba(255,255,255,0.05);border:1px solid var(--border);border-radius:4px;padding:2px 7px;color:var(--dim)}
+
+/* CERTS */
+.cert-item{display:flex;align-items:flex-start;gap:12px;padding:0.9rem 0;border-bottom:1px solid var(--border)}
+.cert-item:last-child{border-bottom:none;padding-bottom:0}
+.cert-icon{width:36px;height:36px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0}
+.cert-icon.blue{background:rgba(59,130,246,0.12)}
+.cert-icon.green{background:rgba(16,185,129,0.12)}
+.cert-icon.amber{background:rgba(245,158,11,0.12)}
+.cert-info{flex:1}
+.cert-name{font-size:12px;font-weight:500;color:var(--text)}
+.cert-issuer{font-size:11px;color:var(--muted);margin-top:1px}
+.cert-id{font-size:10px;color:var(--dim);margin-top:3px;font-family:monospace}
+.cert-date{font-size:10px;color:var(--accent);white-space:nowrap}
+
+/* EXPERIENCE */
+.exp-item{position:relative;padding-left:1.2rem;margin-bottom:1.2rem}
+.exp-item:last-child{margin-bottom:0}
+.exp-item::before{content:'';position:absolute;left:0;top:6px;width:8px;height:8px;border-radius:50%;background:var(--accent);border:2px solid var(--surface)}
+.exp-item::after{content:'';position:absolute;left:3px;top:14px;bottom:-12px;width:1px;background:var(--border)}
+.exp-item:last-child::after{display:none}
+.exp-role{font-size:13px;font-weight:600;color:var(--text)}
+.exp-meta{display:flex;gap:10px;margin:3px 0 6px;align-items:center}
+.exp-company{font-size:11px;color:var(--muted)}
+.exp-period{font-size:10px;color:var(--accent);background:rgba(59,130,246,0.08);padding:1px 7px;border-radius:4px}
+.exp-desc{font-size:12px;color:var(--muted);line-height:1.6}
+
+/* EDUCATION */
+.edu-block{background:linear-gradient(135deg,rgba(59,130,246,0.06),rgba(6,182,212,0.04));border:1px solid rgba(59,130,246,0.15);border-radius:10px;padding:1.2rem}
+.edu-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px}
+.edu-school{font-size:14px;font-weight:600;color:var(--text)}
+.edu-score{font-size:20px;font-family:var(--serif);font-weight:700;color:var(--accent)}
+.edu-degree{font-size:12px;color:var(--muted);margin-bottom:10px}
+.edu-courses{display:flex;flex-wrap:wrap;gap:5px}
+.edu-tag{font-size:10px;background:rgba(59,130,246,0.08);border:1px solid rgba(59,130,246,0.15);color:var(--accent);border-radius:4px;padding:2px 8px}
+
+/* RADAR / CHART CONTAINER */
+.chart-wrap{position:relative;height:220px;display:flex;align-items:center;justify-content:center}
+
+/* ACTIVITY */
+.activity-grid{display:grid;grid-template-columns:repeat(12,1fr);gap:4px;margin-top:0.8rem}
+.act-cell{height:14px;border-radius:3px;background:rgba(255,255,255,0.04);cursor:pointer;transition:all 0.2s}
+.act-cell:hover{transform:scale(1.3)}
+.act-cell.l1{background:rgba(59,130,246,0.15)}
+.act-cell.l2{background:rgba(59,130,246,0.35)}
+.act-cell.l3{background:rgba(59,130,246,0.6)}
+.act-cell.l4{background:rgba(59,130,246,0.9)}
+.act-months{display:grid;grid-template-columns:repeat(12,1fr);gap:4px;margin-bottom:4px}
+.act-month{font-size:9px;color:var(--dim);text-align:center}
+
+/* TOOLS ROW */
+.tools-grid{display:flex;flex-wrap:wrap;gap:8px;margin-top:0.4rem}
+.tool-chip{display:flex;align-items:center;gap:6px;background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:0.5rem 0.85rem;font-size:12px;color:var(--muted);transition:all 0.2s;cursor:default}
+.tool-chip:hover{border-color:rgba(59,130,246,0.3);color:var(--text);background:rgba(59,130,246,0.06)}
+.tool-dot{width:6px;height:6px;border-radius:50%}
+
+/* SECTION HEADING */
+.section-id{font-size:11px;color:var(--dim);letter-spacing:0.5px}
+
+/* ANIMATIONS */
+@keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+.kpi{animation:fadeUp 0.5s ease both}
+.kpi:nth-child(1){animation-delay:0.05s}
+.kpi:nth-child(2){animation-delay:0.1s}
+.kpi:nth-child(3){animation-delay:0.15s}
+.kpi:nth-child(4){animation-delay:0.2s}
+.card{animation:fadeUp 0.5s ease both;animation-delay:0.25s}
+
+/* SCROLLBAR */
+::-webkit-scrollbar{width:4px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:rgba(255,255,255,0.1);border-radius:2px}
+
+/* CONTACT FORM */
+.contact-form{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.form-group{display:flex;flex-direction:column;gap:5px}
+.form-group.full{grid-column:1/-1}
+.form-label{font-size:11px;color:var(--muted);font-weight:500}
+.form-input{background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:0.6rem 0.85rem;font-size:13px;color:var(--text);font-family:var(--font);transition:border-color 0.2s;outline:none;resize:none}
+.form-input:focus{border-color:var(--accent)}
+.form-input::placeholder{color:var(--dim)}
+.form-submit{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;border:none;border-radius:8px;padding:0.65rem 1.5rem;font-size:13px;font-weight:500;font-family:var(--font);cursor:pointer;transition:opacity 0.2s;width:100%}
+.form-submit:hover{opacity:0.88}
+.form-success{display:none;background:rgba(16,185,129,0.1);border:1px solid rgba(16,185,129,0.25);border-radius:8px;padding:0.8rem 1rem;font-size:12px;color:var(--green);text-align:center;margin-top:8px}
+
+/* DEPLOY CARD */
+.deploy-steps{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:0.4rem}
+.deploy-step{background:var(--surface2);border:1px solid var(--border);border-radius:9px;padding:1rem}
+.step-num{font-family:var(--serif);font-size:22px;font-weight:700;color:var(--accent);margin-bottom:4px}
+.step-title{font-size:12px;font-weight:600;color:var(--text);margin-bottom:4px}
+.step-desc{font-size:11px;color:var(--muted);line-height:1.5}
+.step-code{background:rgba(0,0,0,0.3);border:1px solid var(--border);border-radius:5px;padding:4px 8px;font-family:monospace;font-size:10px;color:var(--accent2);margin-top:6px;word-break:break-all}
+.deploy-link{display:inline-flex;align-items:center;gap:6px;background:rgba(59,130,246,0.1);border:1px solid rgba(59,130,246,0.2);border-radius:7px;padding:0.4rem 0.85rem;font-size:12px;color:var(--accent);text-decoration:none;transition:all 0.2s;margin-top:4px}
+.deploy-link:hover{background:rgba(59,130,246,0.18)}
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="sb-brand">
+    <div class="sb-avatar">RK</div>
+    <div class="sb-name">Rohit Kumar</div>
+    <div class="sb-title">Aspiring Data Scientist</div>
+    <div class="sb-status">
+      <div class="status-dot"></div>
+      <span class="status-text">Open to Opportunities</span>
+    </div>
+  </div>
+  <nav class="sb-nav">
+    <div class="nav-label">Navigation</div>
+    <a class="nav-item active" href="#overview"><span class="nav-icon">⊞</span> Overview</a>
+    <a class="nav-item" href="#skills"><span class="nav-icon">⚡</span> Skills</a>
+    <a class="nav-item" href="#projects"><span class="nav-icon">◈</span> Projects</a>
+    <a class="nav-item" href="#experience"><span class="nav-icon">◉</span> Experience</a>
+    <a class="nav-item" href="#certifications"><span class="nav-icon">✦</span> Certifications</a>
+    <a class="nav-item" href="#education"><span class="nav-icon">◎</span> Education</a>
+    <a class="nav-item" href="#contact"><span class="nav-icon">✉</span> Contact</a>
+    <div class="nav-label" style="margin-top:1rem">Activity</div>
+    <a class="nav-item" href="#activity"><span class="nav-icon">▦</span> Timeline</a>
+  </nav>
+  <div class="sb-footer">
+    <div class="sb-contact">
+      <div>✉ <a href="mailto:rohitkumar885985@gmail.com">rohitkumar885985@gmail.com</a></div>
+      <div>📍 Ghaziabad, UP, India</div>
+      <div>🎓 RKGIT · B.Tech CSE</div>
+    </div>
+    <div class="sb-social">
+      <a class="social-btn" href="https://www.linkedin.com/in/rohit-kumar-2689452b0/" target="_blank">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6zM2 9h4v12H2z"/><circle cx="4" cy="4" r="2"/></svg>
+        LinkedIn
+      </a>
+      <a class="social-btn" href="https://github.com/rohit8859" target="_blank">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg>
+        GitHub
+      </a>
+    </div>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<main class="main">
+  <div class="topbar">
+    <div>
+      <div class="topbar-title">Portfolio Dashboard</div>
+      <div class="section-id">Rohit Kumar · B.Tech CSE 2023–2027</div>
+    </div>
+    <div class="topbar-right">
+      <a href="https://www.linkedin.com/in/rohit-kumar-2689452b0/" target="_blank" style="display:flex;align-items:center;gap:5px;background:rgba(59,130,246,0.1);border:1px solid rgba(59,130,246,0.2);border-radius:7px;padding:0.35rem 0.8rem;font-size:11px;color:var(--accent);text-decoration:none;transition:all 0.2s" onmouseover="this.style.background='rgba(59,130,246,0.2)'" onmouseout="this.style.background='rgba(59,130,246,0.1)'">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6zM2 9h4v12H2z"/><circle cx="4" cy="4" r="2"/></svg>
+        LinkedIn
+      </a>
+      <a href="https://github.com/rohit8859" target="_blank" style="display:flex;align-items:center;gap:5px;background:rgba(255,255,255,0.04);border:1px solid var(--border);border-radius:7px;padding:0.35rem 0.8rem;font-size:11px;color:var(--muted);text-decoration:none;transition:all 0.2s" onmouseover="this.style.color='var(--text)';this.style.borderColor='rgba(255,255,255,0.15)'" onmouseout="this.style.color='var(--muted)';this.style.borderColor='var(--border)'">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg>
+        GitHub
+      </a>
+      <button class="filter-btn active" onclick="setFilter('all',this)">All</button>
+      <button class="filter-btn" onclick="setFilter('ml',this)">ML</button>
+      <button class="filter-btn" onclick="setFilter('data',this)">Data</button>
+      <button class="filter-btn" onclick="setFilter('business',this)">Business</button>
+      <div class="year-badge">2025 – 2026</div>
+    </div>
+  </div>
+
+  <div class="content">
+
+    <!-- KPIs -->
+    <div class="kpi-grid" id="overview">
+      <div class="kpi blue">
+        <div class="kpi-icon">🤖</div>
+        <div class="kpi-val">2</div>
+        <div class="kpi-lbl">ML Projects</div>
+        <div class="kpi-sub">Regression · Prediction</div>
+        <div class="kpi-badge">↑ Active</div>
+      </div>
+      <div class="kpi cyan">
+        <div class="kpi-icon">📜</div>
+        <div class="kpi-val">4</div>
+        <div class="kpi-lbl">Certifications</div>
+        <div class="kpi-sub">Deloitte · NPTEL · One Roadmap</div>
+        <div class="kpi-badge">Verified</div>
+      </div>
+      <div class="kpi green">
+        <div class="kpi-icon">📊</div>
+        <div class="kpi-val">76%</div>
+        <div class="kpi-lbl">Academic Score</div>
+        <div class="kpi-sub">Up to 5th Semester</div>
+        <div class="kpi-badge">↑ Strong</div>
+      </div>
+      <div class="kpi amber">
+        <div class="kpi-icon">💼</div>
+        <div class="kpi-val">2</div>
+        <div class="kpi-lbl">Active Ventures</div>
+        <div class="kpi-sub">Mehndi Business · Trading</div>
+        <div class="kpi-badge">Ongoing</div>
+      </div>
+    </div>
+
+    <!-- SKILLS + RADAR -->
+    <div class="grid-2" id="skills">
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title">Technical Skills</div>
+          <span style="font-size:10px;color:var(--dim)">Proficiency %</span>
+        </div>
+        <div id="skill-list">
+          <div class="skill-item" data-cat="ml data">
+            <div class="skill-row"><span class="skill-name">Python</span><span class="skill-pct">90%</span></div>
+            <div class="skill-track"><div class="skill-fill" data-w="90"></div></div>
+            <div class="skill-tag">Primary Language · ML · Data Analysis</div>
+          </div>
+          <div class="skill-item" data-cat="ml data">
+            <div class="skill-row"><span class="skill-name">Pandas / NumPy</span><span class="skill-pct">85%</span></div>
+            <div class="skill-track"><div class="skill-fill" data-w="85"></div></div>
+            <div class="skill-tag">Data Wrangling · Numerical Computing</div>
+          </div>
+          <div class="skill-item" data-cat="data">
+            <div class="skill-row"><span class="skill-name">SQL</span><span class="skill-pct">80%</span></div>
+            <div class="skill-track"><div class="skill-fill" data-w="80"></div></div>
+            <div class="skill-tag">Querying · Database Operations</div>
+          </div>
+          <div class="skill-item" data-cat="data">
+            <div class="skill-row"><span class="skill-name">Matplotlib</span><span class="skill-pct">78%</span></div>
+            <div class="skill-track"><div class="skill-fill" data-w="78"></div></div>
+            <div class="skill-tag">Data Visualization</div>
+          </div>
+          <div class="skill-item" data-cat="ml">
+            <div class="skill-row"><span class="skill-name">Scikit-learn</span><span class="skill-pct">75%</span></div>
+            <div class="skill-track"><div class="skill-fill" data-w="75"></div></div>
+            <div class="skill-tag">ML Models · Feature Engineering</div>
+          </div>
+          <div class="skill-item" data-cat="data">
+            <div class="skill-row"><span class="skill-name">C++</span><span class="skill-pct">65%</span></div>
+            <div class="skill-track"><div class="skill-fill" data-w="65"></div></div>
+            <div class="skill-tag">DSA · OOP</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title">Skill Radar</div>
+          <span style="font-size:10px;color:var(--dim)">Domain coverage</span>
+        </div>
+        <div class="chart-wrap">
+          <canvas id="radarChart"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- PROJECTS + CERT -->
+    <div class="grid-2" id="projects">
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title">Projects</div>
+        </div>
+        <div class="proj-filter">
+          <button class="filter-btn active" onclick="filterProj('all',this)">All</button>
+          <button class="filter-btn" onclick="filterProj('ml',this)">Machine Learning</button>
+          <button class="filter-btn" onclick="filterProj('analysis',this)">Analysis</button>
+        </div>
+        <div id="proj-list">
+          <div class="proj-card" data-cat="ml analysis">
+            <div class="proj-top">
+              <div class="proj-name">Salary Prediction using ML</div>
+              <div class="proj-year">2026</div>
+            </div>
+            <div class="proj-desc">Linear Regression model predicting employee salaries based on experience, education level, and job role. Evaluated using R², MAE & RMSE metrics with feature correlation visualizations.</div>
+            <div class="proj-tags">
+              <span class="tag">Python</span>
+              <span class="tag">Scikit-learn</span>
+              <span class="tag">Pandas</span>
+              <span class="tag">Matplotlib</span>
+              <span class="tag">Linear Regression</span>
+            </div>
+            <div style="margin-top:10px">
+              <a href="https://salary-prediction-vq54n8avgvc5ggqx9bphdu.streamlit.app/" target="_blank" style="display:inline-flex;align-items:center;gap:6px;background:rgba(255,75,75,0.1);border:1px solid rgba(255,75,75,0.25);border-radius:6px;padding:4px 12px;font-size:11px;color:#ff6b6b;text-decoration:none;font-weight:500;transition:all 0.2s" onmouseover="this.style.background='rgba(255,75,75,0.18)'" onmouseout="this.style.background='rgba(255,75,75,0.1)'">
+                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg>
+                Live Demo — Streamlit ↗
+              </a>
+            </div>
+          </div>
+          <div class="proj-card" data-cat="ml analysis">
+            <div class="proj-top">
+              <div class="proj-name">Stock Price Prediction using ML</div>
+              <div class="proj-year">2025</div>
+            </div>
+            <div class="proj-desc">Regression model trained on historical OHLCV data to forecast future price trends. Includes feature engineering on time-series data with rolling averages and seasonal pattern identification.</div>
+            <div class="proj-tags">
+              <span class="tag">Python</span>
+              <span class="tag">Time-Series</span>
+              <span class="tag">OHLCV</span>
+              <span class="tag">Feature Engineering</span>
+              <span class="tag">Regression</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- CERT -->
+      <div class="card" id="certifications">
+        <div class="card-head">
+          <div class="card-title">Certifications</div>
+          <span style="font-size:10px;color:var(--green)">4 Verified</span>
+        </div>
+        <div class="cert-item">
+          <div class="cert-icon blue">📊</div>
+          <div class="cert-info">
+            <div class="cert-name">Data Analyst Certification</div>
+            <div class="cert-issuer">One Roadmap</div>
+            <div class="cert-id">CERT-ACE24D78</div>
+          </div>
+          <div class="cert-date">Mar 2026</div>
+        </div>
+        <div class="cert-item">
+          <div class="cert-icon green">🏢</div>
+          <div class="cert-info">
+            <div class="cert-name">Data Analytics Job Simulation</div>
+            <div class="cert-issuer">Deloitte via Forage</div>
+            <div class="cert-id">Forensic Technology Track</div>
+          </div>
+          <div class="cert-date">Jun 2025</div>
+        </div>
+        <div class="cert-item">
+          <div class="cert-icon amber">🎓</div>
+          <div class="cert-info">
+            <div class="cert-name">Soft Skills & Personality</div>
+            <div class="cert-issuer">NPTEL Elite · IIT Kanpur</div>
+            <div class="cert-id">Score: 64% · 8-week</div>
+          </div>
+          <div class="cert-date">Oct 2025</div>
+        </div>
+        <div class="cert-item">
+          <div class="cert-icon blue">📡</div>
+          <div class="cert-info">
+            <div class="cert-name">Introduction to IoT</div>
+            <div class="cert-issuer">NPTEL Elite · IIT Kharagpur</div>
+            <div class="cert-id">Score: 63% · 12-week</div>
+          </div>
+          <div class="cert-date">Apr 2025</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- EXPERIENCE + EDUCATION -->
+    <div class="grid-2" id="experience">
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title">Experience</div>
+        </div>
+        <div class="exp-item">
+          <div class="exp-role">Founder & Manager</div>
+          <div class="exp-meta">
+            <div class="exp-company">Royal Touch Mehndi · Freelance · Ghaziabad</div>
+            <div class="exp-period">2025 – Present</div>
+          </div>
+          <div class="exp-desc">Founded and operate an independent mehndi service business, managing client acquisition, scheduling, pricing, and event coordination for weddings and festivals. Demonstrates entrepreneurial initiative and leadership.</div>
+        </div>
+        <div class="exp-item">
+          <div class="exp-role">Stock Market Trader</div>
+          <div class="exp-meta">
+            <div class="exp-company">Self-Directed · Equities</div>
+            <div class="exp-period">2025 – Present</div>
+          </div>
+          <div class="exp-desc">Actively trades equities using technical analysis — candlestick patterns, moving averages, and support/resistance levels. Applies data-driven decision-making for risk management and trade evaluation.</div>
+        </div>
+        <div class="exp-item">
+          <div class="exp-role">Active Member — Binary Club</div>
+          <div class="exp-meta">
+            <div class="exp-company">RKGIT College Coding Club</div>
+            <div class="exp-period">2023 – Present</div>
+          </div>
+          <div class="exp-desc">Helped organize and coordinate multiple technical events and hackathons. Developed teamwork, logistics, and leadership skills.</div>
+        </div>
+      </div>
+
+      <!-- EDUCATION -->
+      <div id="education">
+        <div class="card" style="margin-bottom:1.2rem">
+          <div class="card-head">
+            <div class="card-title">Education</div>
+          </div>
+          <div class="edu-block">
+            <div class="edu-top">
+              <div>
+                <div class="edu-school">Raj Kumar Goel Institute of Technology</div>
+                <div class="edu-degree">B.Tech in Computer Science Engineering · Ghaziabad, UP</div>
+              </div>
+              <div style="text-align:right">
+                <div class="edu-score">76.34%</div>
+                <div style="font-size:10px;color:var(--muted)">2023 – 2027</div>
+              </div>
+            </div>
+            <div class="edu-courses">
+              <span class="edu-tag">Data Structures & Algorithms</span>
+              <span class="edu-tag">OOP</span>
+              <span class="edu-tag">C Language</span>
+              <span class="edu-tag">Machine Learning</span>
+              <span class="edu-tag">Data Science</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title">Tools & Platforms</div>
+          </div>
+          <div class="tools-grid">
+            <div class="tool-chip"><div class="tool-dot" style="background:#3b82f6"></div>VS Code</div>
+            <div class="tool-chip"><div class="tool-dot" style="background:#f59e0b"></div>Jupyter Notebook</div>
+            <div class="tool-chip"><div class="tool-dot" style="background:#6b7280"></div>GitHub</div>
+            <div class="tool-chip"><div class="tool-dot" style="background:#10b981"></div>TradingView</div>
+            <div class="tool-chip"><div class="tool-dot" style="background:#06b6d4"></div>Groww</div>
+            <div class="tool-chip"><div class="tool-dot" style="background:#8b5cf6"></div>Scikit-learn</div>
+            <div class="tool-chip"><div class="tool-dot" style="background:#ef4444"></div>Pandas</div>
+            <div class="tool-chip"><div class="tool-dot" style="background:#f97316"></div>NumPy</div>
+            <div class="tool-chip"><div class="tool-dot" style="background:#3b82f6"></div>Matplotlib</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ACTIVITY TIMELINE -->
+    <div class="card" id="activity">
+      <div class="card-head">
+        <div class="card-title">Activity Timeline</div>
+        <span style="font-size:10px;color:var(--dim)">Jan 2025 – Dec 2025</span>
+      </div>
+      <div class="act-months" id="act-months"></div>
+      <div class="activity-grid" id="act-grid"></div>
+      <div style="display:flex;gap:16px;margin-top:10px;align-items:center">
+        <span style="font-size:10px;color:var(--dim)">Less</span>
+        <div style="display:flex;gap:3px">
+          <div style="width:12px;height:12px;border-radius:2px;background:rgba(255,255,255,0.04)"></div>
+          <div style="width:12px;height:12px;border-radius:2px;background:rgba(59,130,246,0.15)"></div>
+          <div style="width:12px;height:12px;border-radius:2px;background:rgba(59,130,246,0.35)"></div>
+          <div style="width:12px;height:12px;border-radius:2px;background:rgba(59,130,246,0.6)"></div>
+          <div style="width:12px;height:12px;border-radius:2px;background:rgba(59,130,246,0.9)"></div>
+        </div>
+        <span style="font-size:10px;color:var(--dim)">More</span>
+      </div>
+    </div>
+
+    <!-- GROWTH CHART -->
+    <div class="card">
+      <div class="card-head">
+        <div class="card-title">Skill Growth Over Time</div>
+        <span style="font-size:10px;color:var(--dim)">Estimated proficiency progression</span>
+      </div>
+      <div style="height:200px;position:relative">
+        <canvas id="growthChart"></canvas>
+      </div>
+    </div>
+
+    <!-- CONTACT FORM -->
+    <div class="card" id="contact">
+      <div class="card-head">
+        <div class="card-title">Contact Me</div>
+        <div style="display:flex;gap:8px">
+          <a href="https://www.linkedin.com/in/rohit-kumar-2689452b0/" target="_blank" class="deploy-link">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6zM2 9h4v12H2z"/><circle cx="4" cy="4" r="2"/></svg>
+            LinkedIn
+          </a>
+          <a href="https://github.com/rohit8859" target="_blank" class="deploy-link" style="background:rgba(255,255,255,0.04);border-color:var(--border);color:var(--muted)">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg>
+            GitHub
+          </a>
+        </div>
+      </div>
+      <div class="contact-form">
+        <div class="form-group">
+          <label class="form-label">Your Name</label>
+          <input class="form-input" type="text" placeholder="e.g. Priya Sharma" id="cf-name">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Your Email</label>
+          <input class="form-input" type="email" placeholder="e.g. priya@company.com" id="cf-email">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Subject</label>
+          <input class="form-input" type="text" placeholder="e.g. Internship Opportunity" id="cf-subject">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Company / Organization</label>
+          <input class="form-input" type="text" placeholder="e.g. Infosys" id="cf-company">
+        </div>
+        <div class="form-group full">
+          <label class="form-label">Message</label>
+          <textarea class="form-input" rows="4" placeholder="Hi Rohit, I came across your portfolio and would love to connect about..." id="cf-msg"></textarea>
+        </div>
+        <div class="form-group full">
+          <button class="form-submit" onclick="submitForm()">Send Message via Email →</button>
+          <div class="form-success" id="form-success">✓ Opening your email client… fill in the details and hit send!</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</main>
+
+<script>
+// NAV ACTIVE STATE
+document.querySelectorAll('.nav-item').forEach(a => {
+  a.addEventListener('click', function() {
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    this.classList.add('active');
+  });
+});
+
+// SKILL BARS ANIMATION
+function animateSkills() {
+  document.querySelectorAll('.skill-fill').forEach(el => {
+    setTimeout(() => { el.style.width = el.dataset.w + '%'; }, 200);
+  });
+}
+animateSkills();
+
+// TOP FILTER
+function setFilter(cat, btn) {
+  document.querySelectorAll('.topbar-right .filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+}
+
+// PROJECT FILTER
+function filterProj(cat, btn) {
+  document.querySelectorAll('.proj-filter .filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  document.querySelectorAll('.proj-card').forEach(card => {
+    card.style.display = (cat === 'all' || card.dataset.cat.includes(cat)) ? 'block' : 'none';
+  });
+}
+
+// RADAR CHART
+const radarCtx = document.getElementById('radarChart').getContext('2d');
+new Chart(radarCtx, {
+  type: 'radar',
+  data: {
+    labels: ['Python', 'SQL', 'ML', 'Data Viz', 'Statistics', 'Business'],
+    datasets: [{
+      label: 'Rohit Kumar',
+      data: [90, 80, 75, 78, 70, 72],
+      backgroundColor: 'rgba(59,130,246,0.12)',
+      borderColor: 'rgba(59,130,246,0.8)',
+      borderWidth: 2,
+      pointBackgroundColor: '#3b82f6',
+      pointRadius: 4,
+    }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false } },
+    scales: {
+      r: {
+        min: 0, max: 100,
+        ticks: { display: false, stepSize: 25 },
+        grid: { color: 'rgba(255,255,255,0.06)' },
+        angleLines: { color: 'rgba(255,255,255,0.06)' },
+        pointLabels: { color: '#94a3b8', font: { size: 11, family: 'Sora' } }
+      }
+    }
+  }
+});
+
+// GROWTH CHART
+const growthCtx = document.getElementById('growthChart').getContext('2d');
+new Chart(growthCtx, {
+  type: 'line',
+  data: {
+    labels: ['Jan', 'Mar', 'May', 'Jul', 'Sep', 'Nov', 'Jan 26', 'Mar 26'],
+    datasets: [
+      {
+        label: 'Python', data: [60, 68, 72, 78, 82, 86, 88, 90],
+        borderColor: '#3b82f6', backgroundColor: 'rgba(59,130,246,0.06)',
+        borderWidth: 2, tension: 0.4, fill: true, pointRadius: 3,
+      },
+      {
+        label: 'ML', data: [20, 30, 42, 55, 62, 68, 72, 75],
+        borderColor: '#06b6d4', backgroundColor: 'rgba(6,182,212,0.04)',
+        borderWidth: 2, tension: 0.4, fill: true, pointRadius: 3,
+      },
+      {
+        label: 'SQL', data: [40, 50, 58, 64, 70, 74, 78, 80],
+        borderColor: '#10b981', backgroundColor: 'transparent',
+        borderWidth: 2, tension: 0.4, pointRadius: 3,
+      }
+    ]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: {
+      legend: { labels: { color: '#94a3b8', font: { size: 11, family: 'Sora' }, boxWidth: 12, padding: 16 } }
+    },
+    scales: {
+      x: { grid: { color: 'rgba(255,255,255,0.04)' }, ticks: { color: '#475569', font: { size: 11 } } },
+      y: { min: 0, max: 100, grid: { color: 'rgba(255,255,255,0.04)' }, ticks: { color: '#475569', font: { size: 11 } } }
+    }
+  }
+});
+
+// CONTACT FORM
+function submitForm() {
+  const name = document.getElementById('cf-name').value.trim();
+  const email = document.getElementById('cf-email').value.trim();
+  const subject = document.getElementById('cf-subject').value.trim();
+  const company = document.getElementById('cf-company').value.trim();
+  const msg = document.getElementById('cf-msg').value.trim();
+  if (!name || !email || !msg) { alert('Please fill in Name, Email, and Message.'); return; }
+  const body = encodeURIComponent(`Hi Rohit,\n\nMy name is ${name}${company ? ' from ' + company : ''}.\n\n${msg}\n\nBest regards,\n${name}\n${email}`);
+  const sub = encodeURIComponent(subject || `Message from ${name}`);
+  window.location.href = `mailto:rohitkumar885985@gmail.com?subject=${sub}&body=${body}`;
+  document.getElementById('form-success').style.display = 'block';
+}
+const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const mEl = document.getElementById('act-months');
+const gEl = document.getElementById('act-grid');
+months.forEach(m => {
+  const d = document.createElement('div');
+  d.className = 'act-month'; d.textContent = m; mEl.appendChild(d);
+});
+const levels = [0,0,1,1,2,2,2,3,3,4,4,3,2,3,4,4,3,2,2,3,3,2,1,1,2,2,3,3,4,4,3,2,2,3,4,3,2,2,1,1,2,3,3,2,1,1,2,2,2,3,3,2,1,1,2,2,3,3,4,3,2,2,1,1,2,2,3,3,2,1,0,0,2,2,3,3,2,1,0,0,1,2,3,3,2,1,0,0,1,1,2,2,3,2,1,0,0,0,1,1,2,2,3,2,1,0,0,1,1,2,2,3,2,1,0,0,1,1,2,2,3,2,1,0,0,1,1,2,2,3,2,1,0,0,1,1,2,2,3,2,1,0,0,1];
+levels.slice(0,144).forEach((l,i) => {
+  const c = document.createElement('div');
+  c.className = 'act-cell' + (l > 0 ? ' l'+l : '');
+  c.title = months[Math.floor(i/12)] + ' — Activity level ' + l;
+  gEl.appendChild(c);
+});
+</script>
+</body>
+</html>
